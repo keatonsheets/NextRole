@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NextRole — AI Career Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0D1B2A;
+    --navy-2: #142236;
+    --navy-3: #1C2F45;
+    --navy-4: #243858;
+    --teal: #00C9A7;
+    --teal-dim: #00956F;
+    --amber: #F5A623;
+    --cream: #F4EFE6;
+    --cream-2: #EDE6D8;
+    --muted: #7A8BA0;
+    --muted-2: #9BAFC2;
+    --white: #FFFFFF;
+    --danger: #FF5C5C;
+    --success: #00C9A7;
+    --font-display: 'Cormorant Garamond', serif;
+    --font-ui: 'DM Sans', sans-serif;
+    --radius: 10px;
+    --radius-lg: 16px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.3);
+    --shadow-sm: 0 2px 10px rgba(0,0,0,0.2);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-ui);
+    background: var(--navy);
+    color: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--navy-2); }
+  ::-webkit-scrollbar-thumb { background: var(--navy-4); border-radius: 3px; }
+
+  /* ── Screen manager ── */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; }
+
+  /* ────────────────────────────────────────────────
+     AUTH SCREEN
+  ──────────────────────────────────────────────── */
+  #screen-auth {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .auth-hero {
+    flex: 1;
+    background: linear-gradient(145deg, #0D1B2A 0%, #142236 40%, #0A3040 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 64px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .auth-hero::before {
+    content: '';
+    position: absolute;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(0,201,167,0.12) 0%, transparent 70%);
+    top: -100px; right: -100px;
+    border-radius: 50%;
+  }
+
+  .auth-hero::after {
+    content: '';
+    position: absolute;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(245,166,35,0.08) 0%, transparent 70%);
+    bottom: 60px; left: 40px;
+    border-radius: 50%;
+  }
+
+  .brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 72px;
+  }
+
+  .brand-logo-mark {
+    width: 38px; height: 38px;
+    background: var(--teal);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--navy);
+  }
+
+  .brand-name {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--cream);
+    letter-spacing: 0.5px;
+  }
+
+  .auth-hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(42px, 4vw, 58px);
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--white);
+    margin-bottom: 24px;
+  }
+
+  .auth-hero h1 em {
+    font-style: normal;
+    color: var(--teal);
+  }
+
+  .auth-hero p {
+    font-size: 16px;
+    color: var(--muted-2);
+    line-height: 1.7;
+    max-width: 420px;
+    margin-bottom: 48px;
+  }
+
+  .feature-pills {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .feature-pill {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--muted-2);
+  }
+
+  .feature-pill-dot {
+    width: 8px; height: 8px;
+    background: var(--teal);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .auth-panel {
+    width: 460px;
+    background: var(--navy-2);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 64px 48px;
+    border-left: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .auth-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 36px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .auth-tab {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: 15px;
+    font-weight: 500;
+    padding: 10px 0;
+    margin-right: 28px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.2s;
+  }
+
+  .auth-tab.active {
+    color: var(--cream);
+    border-bottom-color: var(--teal);
+  }
+
+  .auth-form { display: none; flex-direction: column; gap: 16px; }
+  .auth-form.active { display: flex; }
+
+  .auth-form h2 {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 4px;
+  }
+
+  .auth-form p.subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted-2);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  input[type="text"], input[type="email"], input[type="password"], textarea, select {
+    width: 100%;
+    background: var(--navy-3);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius);
+    color: var(--cream);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: vertical;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(0,201,167,0.1);
+  }
+
+  input::placeholder, textarea::placeholder { color: var(--muted); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: var(--radius);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: var(--teal);
+    color: var(--navy);
+    font-weight: 600;
+  }
+  .btn-primary:hover { background: #00DDB8; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,201,167,0.3); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .btn-ghost {
+    background: rgba(255,255,255,0.05);
+    color: var(--muted-2);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.09); color: var(--cream); }
+
+  .btn-danger {
+    background: rgba(255,92,92,0.12);
+    color: var(--danger);
+    border: 1px solid rgba(255,92,92,0.2);
+  }
+  .btn-danger:hover { background: rgba(255,92,92,0.2); }
+
+  .btn-full { width: 100%; }
+
+  .msg-error {
+    background: rgba(255,92,92,0.1);
+    border: 1px solid rgba(255,92,92,0.25);
+    border-radius: var(--radius);
+    color: #FF8A8A;
+    padding: 10px 14px;
+    font-size: 13px;
+    display: none;
+  }
+
+  /* ────────────────────────────────────────────────
+     APP SHELL (SIDEBAR + MAIN)
+  ──────────────────────────────────────────────── */
+  #screen-app {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .sidebar {
+    width: 240px;
+    background: var(--navy-2);
+    border-right: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    overflow-y: auto;
+  }
+
+  .sidebar-logo {
+    padding: 24px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    margin-bottom: 8px;
+  }
+
+  .sidebar-logo .brand-logo-mark { width: 30px; height: 30px; font-size: 16px; }
+  .sidebar-logo .brand-name { font-size: 20px; }
+
+  .sidebar-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 12px 20px 4px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    font-size: 13.5px;
+    font-weight: 400;
+    color: var(--muted-2);
+    cursor: pointer;
+    border-radius: 0;
+    transition: all 0.15s;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+
+  .nav-item:hover { background: rgba(255,255,255,0.04); color: var(--cream); }
+  .nav-item.active { background: rgba(0,201,167,0.1); color: var(--teal); font-weight: 500; }
+
+  .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .sidebar-user {
+    margin-top: auto;
+    padding: 16px 20px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .user-avatar {
+    width: 32px; height: 32px;
+    background: var(--teal);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--navy);
+    flex-shrink: 0;
+  }
+
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-size: 13px; font-weight: 500; color: var(--cream); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-sub { font-size: 11px; color: var(--muted); }
+
+  .btn-signout { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 4px; transition: color 0.2s; }
+  .btn-signout:hover { color: var(--danger); }
+
+  /* ── Main content ── */
+  .main { flex: 1; overflow-y: auto; }
+
+  /* ────────────────────────────────────────────────
+     PAGES (inside app)
+  ──────────────────────────────────────────────── */
+  .page { display: none; padding: 40px 48px; max-width: 960px; }
+  .page.active { display: block; }
+
+  .page-header { margin-bottom: 36px; }
+
+  .page-header h1 {
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1.2;
+  }
+
+  .page-header p {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--navy-2);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: rgba(255,255,255,0.12); }
+
+  .card-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+
+  .card-sub { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  /* ── Dashboard stats ── */
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+
+  .stat-card {
+    background: var(--navy-2);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+  }
+
+  .stat-label { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .stat-value { font-family: var(--font-display); font-size: 32px; font-weight: 600; color: var(--white); }
+  .stat-hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* ── Tool cards ── */
+  .tools-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+
+  .tool-card {
+    background: var(--navy-2);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .tool-card:hover { border-color: var(--teal); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+
+  .tool-icon {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+
+  .tool-card h3 { font-family: var(--font-display); font-size: 17px; font-weight: 600; color: var(--white); }
+  .tool-card p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .tool-arrow { font-size: 18px; color: var(--muted); margin-top: auto; align-self: flex-end; transition: transform 0.2s, color 0.2s; }
+  .tool-card:hover .tool-arrow { transform: translateX(4px); color: var(--teal); }
+
+  /* ── Job list ── */
+  .jobs-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .job-card {
+    background: var(--navy-2);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: border-color 0.2s;
+  }
+
+  .job-card:hover { border-color: rgba(255,255,255,0.14); }
+
+  .job-card-icon {
+    width: 40px; height: 40px;
+    background: rgba(0,201,167,0.12);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .job-card-info { flex: 1; min-width: 0; }
+  .job-card-title { font-size: 15px; font-weight: 500; color: var(--cream); }
+  .job-card-company { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .job-card-date { font-size: 11px; color: var(--muted); margin-right: 8px; }
+
+  /* ── Tool runner ── */
+  .tool-runner { display: none; }
+  .tool-runner.active { display: block; }
+
+  .tool-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .btn-back {
+    background: none;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius);
+    color: var(--muted);
+    cursor: pointer;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-family: var(--font-ui);
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-back:hover { color: var(--cream); border-color: rgba(255,255,255,0.2); }
+
+  .tool-title {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--white);
+  }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+  .form-group.full { grid-column: 1 / -1; }
+
+  textarea { min-height: 140px; line-height: 1.6; }
+  textarea.tall { min-height: 200px; }
+
+  /* ── AI result ── */
+  .result-box {
+    background: var(--navy-3);
+    border: 1px solid rgba(0,201,167,0.2);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    margin-top: 24px;
+    display: none;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .result-box.visible { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .result-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 16px;
+  }
+
+  .result-label::before {
+    content: '';
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--teal);
+    border-radius: 50%;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  .result-content {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--cream-2);
+    white-space: pre-wrap;
+    font-family: var(--font-ui);
+  }
+
+  .result-content strong { color: var(--white); }
+
+  .result-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  /* ── Loading ── */
+  .loading-overlay {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .loading-overlay.active { display: flex; }
+
+  .spinner {
+    width: 20px; height: 20px;
+    border: 2px solid rgba(0,201,167,0.2);
+    border-top-color: var(--teal);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Onboarding banner ── */
+  .onboard-banner {
+    background: linear-gradient(135deg, rgba(0,201,167,0.1), rgba(245,166,35,0.07));
+    border: 1px solid rgba(0,201,167,0.2);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .onboard-icon { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
+
+  .onboard-text h3 { font-size: 15px; font-weight: 600; color: var(--cream); margin-bottom: 4px; }
+  .onboard-text p { font-size: 13px; color: var(--muted-2); line-height: 1.5; }
+
+  /* ── Profile page ── */
+  .section-divider {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 28px 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  /* ── Empty state ── */
+  .empty-state {
+    text-align: center;
+    padding: 60px 24px;
+    color: var(--muted);
+  }
+  .empty-state .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; line-height: 1.6; }
+
+  /* ── Badge ── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .badge-teal { background: rgba(0,201,167,0.12); color: var(--teal); }
+  .badge-amber { background: rgba(245,166,35,0.12); color: var(--amber); }
+
+  /* ── Modal ── */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .modal-backdrop.active { display: flex; }
+
+  .modal {
+    background: var(--navy-2);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    width: 100%;
+    max-width: 560px;
+    animation: slideUp 0.25s ease;
+  }
+
+  @keyframes slideUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+
+  .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+
+  /* responsive */
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .page { padding: 24px 20px; }
+    .tools-grid { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .auth-hero { display: none; }
+    .auth-panel { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     AUTH SCREEN
+══════════════════════════════ -->
+<div id="screen-auth" class="screen active">
+  <div class="auth-hero">
+    <div class="brand-logo">
+      <div class="brand-logo-mark">N</div>
+      <span class="brand-name">NextRole</span>
+    </div>
+    <h1>Land your <em>first</em><br>real job faster.</h1>
+    <p>AI-powered career coaching that tailors your resume, optimizes for ATS, preps you for interviews, and helps you network — all from one tool.</p>
+    <div class="feature-pills">
+      <div class="feature-pill"><div class="feature-pill-dot"></div>ATS keyword optimization for any role</div>
+      <div class="feature-pill"><div class="feature-pill-dot"></div>Results-driven resume bullet rewrites</div>
+      <div class="feature-pill"><div class="feature-pill-dot"></div>Recruiter-ready professional summaries</div>
+      <div class="feature-pill"><div class="feature-pill-dot"></div>Interview story builder &amp; networking scripts</div>
+    </div>
+  </div>
+
+  <div class="auth-panel">
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab" onclick="switchAuthTab('signup')">Create Account</button>
+    </div>
+
+    <!-- Login -->
+    <div id="form-login" class="auth-form active">
+      <h2>Welcome back</h2>
+      <p class="subtitle">Sign in to continue your job search.</p>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="you@university.edu">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••">
+      </div>
+      <div id="login-error" class="msg-error">Invalid email or password.</div>
+      <button class="btn btn-primary btn-full" onclick="handleLogin()">Sign In →</button>
+    </div>
+
+    <!-- Signup -->
+    <div id="form-signup" class="auth-form">
+      <h2>Get started free</h2>
+      <p class="subtitle">Create your account to begin tailoring applications.</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" id="signup-first" placeholder="Jordan">
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" id="signup-last" placeholder="Miller">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="signup-email" placeholder="you@university.edu">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="signup-password" placeholder="Min. 6 characters">
+      </div>
+      <div id="signup-error" class="msg-error"></div>
+      <button class="btn btn-primary btn-full" onclick="handleSignup()">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     APP SCREEN
+══════════════════════════════ -->
+<div id="screen-app" class="screen">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="brand-logo-mark">N</div>
+      <span class="brand-name">NextRole</span>
+    </div>
+
+    <div class="sidebar-section-label">Menu</div>
+    <button class="nav-item active" data-page="dashboard" onclick="navTo('dashboard')">
+      <span class="nav-icon">⚡</span> Dashboard
+    </button>
+    <button class="nav-item" data-page="jobs" onclick="navTo('jobs')">
+      <span class="nav-icon">💼</span> Job Targets
+    </button>
+    <button class="nav-item" data-page="tools" onclick="navTo('tools')">
+      <span class="nav-icon">🛠</span> AI Tools
+    </button>
+
+    <div class="sidebar-section-label" style="margin-top: 12px;">Account</div>
+    <button class="nav-item" data-page="profile" onclick="navTo('profile')">
+      <span class="nav-icon">👤</span> My Profile
+    </button>
+
+    <div class="sidebar-user">
+      <div class="user-avatar" id="sidebar-avatar">J</div>
+      <div class="user-info">
+        <div class="user-name" id="sidebar-name">Jordan</div>
+        <div class="user-sub">Student</div>
+      </div>
+      <button class="btn-signout" onclick="handleSignout()" title="Sign out">↩</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- ── DASHBOARD ── -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-header">
+        <h1 id="dashboard-greeting">Good morning, Jordan</h1>
+        <p>Your AI career coach is ready. Upload a resume and start targeting roles.</p>
+      </div>
+
+      <div id="no-resume-banner" class="onboard-banner" style="display:none">
+        <div class="onboard-icon">👋</div>
+        <div class="onboard-text">
+          <h3>Add your resume to get started</h3>
+          <p>Paste your resume once in <strong>My Profile</strong> — then every AI tool will use it automatically against any job you add.</p>
+        </div>
+        <button class="btn btn-ghost" style="flex-shrink:0;align-self:center" onclick="navTo('profile')">Set Up Profile →</button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Job Targets</div>
+          <div class="stat-value" id="stat-jobs">0</div>
+          <div class="stat-hint">roles saved</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">AI Runs</div>
+          <div class="stat-value" id="stat-runs">0</div>
+          <div class="stat-hint">outputs generated</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Resume</div>
+          <div class="stat-value" id="stat-resume">–</div>
+          <div class="stat-hint">status</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title">Quick Start</div>
+        <div class="card-sub" style="margin-bottom:16px">Go straight to an AI tool and select a job target on the way.</div>
+        <div class="tools-grid">
+          <div class="tool-card" onclick="openTool('ats')">
+            <div class="tool-icon" style="background:rgba(0,201,167,0.12)">🎯</div>
+            <h3>ATS Optimizer</h3>
+            <p>Optimize your resume for Applicant Tracking Systems with role-specific keywords.</p>
+            <div class="tool-arrow">→</div>
+          </div>
+          <div class="tool-card" onclick="openTool('bullets')">
+            <div class="tool-icon" style="background:rgba(245,166,35,0.12)">✍️</div>
+            <h3>Achievement Rewriter</h3>
+            <p>Transform duty-based bullets into results-driven, quantifiable achievements.</p>
+            <div class="tool-arrow">→</div>
+          </div>
+          <div class="tool-card" onclick="openTool('summary')">
+            <div class="tool-icon" style="background:rgba(139,92,246,0.12)">⚡</div>
+            <h3>Pro Summary Generator</h3>
+            <p>A powerful 3-line summary that hooks a recruiter in under 10 seconds.</p>
+            <div class="tool-arrow">→</div>
+          </div>
+          <div class="tool-card" onclick="openTool('format')">
+            <div class="tool-icon" style="background:rgba(59,130,246,0.12)">📋</div>
+            <h3>Format Advisor</h3>
+            <p>Get a clean, ATS-friendly resume format recommendation tailored to your target role.</p>
+            <div class="tool-arrow">→</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── JOBS PAGE ── -->
+    <div id="page-jobs" class="page">
+      <div class="page-header">
+        <h1>Job Targets</h1>
+        <p>Save job descriptions here. Every AI tool runs against a specific job you've added.</p>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:20px">
+        <button class="btn btn-primary" onclick="openAddJobModal()">+ Add Job</button>
+      </div>
+      <div id="jobs-list" class="jobs-list">
+        <div class="empty-state">
+          <div class="empty-icon">💼</div>
+          <p>No jobs added yet.<br>Click <strong>Add Job</strong> to save your first target role.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── AI TOOLS PAGE ── -->
+    <div id="page-tools" class="page">
+      <div id="tools-home">
+        <div class="page-header">
+          <h1>AI Tools</h1>
+          <p>Select a tool below. You'll pick which saved job to run it against.</p>
+        </div>
+        <div class="tools-grid">
+          <div class="tool-card" onclick="openTool('ats')">
+            <div class="tool-icon" style="background:rgba(0,201,167,0.12)">🎯</div>
+            <h3>ATS Optimizer</h3>
+            <p>Rewrite your resume to pass ATS filters with industry-specific keywords for the target role.</p>
+            <div class="tool-arrow">→</div>
+          </div>
+          <div class="tool-card" onclick="openTool('bullets')">
+            <div class="tool-icon" style="background:rgba(245,166,35,0.12)">✍️</div>
+            <h3>Achievement Rewriter</h3>
+            <p>Turn vague duty-based resume lines into measurable, impact-first achievement bullets.</p>
+            <div class="tool-arrow">→</div>
+          </div>
+          <div class="tool-card" onclick="openTool('summary')">
+            <div class="tool-icon" style="background:rgba(139,92,246,0.12)">⚡</div>
+            <h3>Pro Summary Generator</h3>
+            <p>Generate a recruiter-stopping 3-line professional summary focused on value and impact.</p>
+            <div class="tool-arrow">→</div>
+          </div>
+          <div class="tool-card" onclick="openTool('format')">
+            <div class="tool-icon" style="background:rgba(59,130,246,0.12)">📋</div>
+            <h3>Format Advisor</h3>
+            <p>Get structure, section-order, and layout advice optimized for both humans and ATS.</p>
+            <div class="tool-arrow">→</div>
+          </div>
+          <div class="tool-card" onclick="openTool('linkedin')">
+            <div class="tool-icon" style="background:rgba(14,118,168,0.15)">🔗</div>
+            <h3>LinkedIn Optimizer</h3>
+            <p>Rewrite your LinkedIn headline and About section for the role you're targeting.</p>
+            <div class="tool-arrow">→</div>
+          </div>
+          <div class="tool-card" onclick="openTool('network')">
+            <div class="tool-icon" style="background:rgba(255,92,92,0.1)">💬</div>
+            <h3>Networking Message</h3>
+            <p>Write a concise, personalized cold outreach message to a contact at your target company.</p>
+            <div class="tool-arrow">→</div>
+          </div>
+          <div class="tool-card" onclick="openTool('interview')">
+            <div class="tool-icon" style="background:rgba(0,201,167,0.08)">🎙️</div>
+            <h3>Interview Story Builder</h3>
+            <p>Build 5 STAR-format interview stories tailored to the behavioral questions for this role.</p>
+            <div class="tool-arrow">→</div>
+          </div>
+          <div class="tool-card" onclick="openTool('strategy')">
+            <div class="tool-icon" style="background:rgba(245,166,35,0.08)">🗺️</div>
+            <h3>Job Search Strategy</h3>
+            <p>Get a personalized 30-day action plan to maximize your chances of landing this role.</p>
+            <div class="tool-arrow">→</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tool Runner (replaces tools-home) -->
+      <div id="tool-runner" class="tool-runner">
+        <div class="tool-header">
+          <button class="btn-back" onclick="closeTool()">← Back</button>
+          <div class="tool-title" id="tool-runner-title">ATS Optimizer</div>
+        </div>
+
+        <div class="card" style="margin-bottom:24px">
+          <div id="tool-runner-desc" style="font-size:14px;color:var(--muted-2);line-height:1.6;margin-bottom:20px"></div>
+
+          <div class="form-group">
+            <label>Select Job Target</label>
+            <select id="tool-job-select">
+              <option value="">— Choose a saved job —</option>
+            </select>
+          </div>
+
+          <div id="tool-extra-fields"></div>
+
+          <div style="display:flex;gap:12px;margin-top:8px">
+            <button class="btn btn-primary" id="tool-run-btn" onclick="runTool()">✨ Generate</button>
+            <div class="loading-overlay" id="tool-loading">
+              <div class="spinner"></div> AI is working...
+            </div>
+          </div>
+        </div>
+
+        <div id="tool-result" class="result-box">
+          <div class="result-label">AI Output</div>
+          <div id="tool-result-content" class="result-content"></div>
+          <div class="result-actions">
+            <button class="btn btn-ghost" onclick="copyResult()">📋 Copy Output</button>
+            <button class="btn btn-ghost" onclick="closeTool()">Run Another Tool</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PROFILE PAGE ── -->
+    <div id="page-profile" class="page">
+      <div class="page-header">
+        <h1>My Profile</h1>
+        <p>Your resume is the core of every AI tool. Paste it once — keep it updated.</p>
+      </div>
+
+      <div class="card" style="margin-bottom:20px">
+        <div class="section-divider" style="margin-top:0">Personal Info</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" id="profile-first" placeholder="Jordan">
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" id="profile-last" placeholder="Miller">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>University / School</label>
+          <input type="text" id="profile-school" placeholder="University of Arkansas, Walton College">
+        </div>
+        <div class="form-group">
+          <label>Target Industry</label>
+          <input type="text" id="profile-industry" placeholder="e.g. CPG, Finance, Marketing, Consulting">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-divider" style="margin-top:0">Master Resume</div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6">Paste the full text of your current resume below. All AI tools use this as the base. Update it any time.</p>
+        <div class="form-group">
+          <textarea id="profile-resume" class="tall" placeholder="Paste your full resume text here...&#10;&#10;EDUCATION&#10;University of Arkansas — B.S. Business Administration, May 2026&#10;GPA: 3.5&#10;&#10;EXPERIENCE&#10;Marketing Intern — Acme Corp, Summer 2025&#10;• Assisted with social media campaigns...&#10;&#10;SKILLS&#10;Excel, PowerPoint, Salesforce, Google Analytics..." rows="16"></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="saveProfile()">Save Profile</button>
+        <span id="profile-save-msg" style="font-size:13px;color:var(--teal);margin-left:12px;display:none">✓ Saved!</span>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ── ADD JOB MODAL ── -->
+<div id="modal-add-job" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-title">Add Job Target</div>
+    <div class="modal-sub">Save a role you're applying to. All AI tools will be able to use this job.</div>
+    <div class="form-group">
+      <label>Job Title</label>
+      <input type="text" id="new-job-title" placeholder="e.g. Marketing Analyst">
+    </div>
+    <div class="form-group">
+      <label>Company Name</label>
+      <input type="text" id="new-job-company" placeholder="e.g. Walmart, Procter & Gamble">
+    </div>
+    <div class="form-group">
+      <label>Job Description</label>
+      <textarea id="new-job-desc" class="tall" placeholder="Paste the full job description here. The more detail, the better the AI output."></textarea>
+    </div>
+    <div id="add-job-error" class="msg-error">Please fill in all fields.</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-job')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveJob()">Save Job →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+let currentUser = null;
+let currentTool = null;
+
+// ══════════════════════════════════════════════
+//  STORAGE HELPERS
+// ══════════════════════════════════════════════
+async function storeGet(key) {
+  try { const r = await window.storage.get(key); return r ? JSON.parse(r.value) : null; }
+  catch { return null; }
+}
+async function storeSet(key, val) {
+  try { await window.storage.set(key, JSON.stringify(val)); } catch(e) { console.error(e); }
+}
+
+// ══════════════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════════════
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+  document.querySelector(`.auth-tab[onclick*="${tab}"]`).classList.add('active');
+  document.getElementById(`form-${tab}`).classList.add('active');
+}
+
+async function handleSignup() {
+  const first = document.getElementById('signup-first').value.trim();
+  const last  = document.getElementById('signup-last').value.trim();
+  const email = document.getElementById('signup-email').value.trim().toLowerCase();
+  const pass  = document.getElementById('signup-password').value;
+  const err   = document.getElementById('signup-error');
+
+  if (!first || !last || !email || !pass) { err.textContent = 'Please fill in all fields.'; err.style.display='block'; return; }
+  if (pass.length < 6) { err.textContent = 'Password must be at least 6 characters.'; err.style.display='block'; return; }
+
+  const existing = await storeGet(`user:${email}`);
+  if (existing) { err.textContent = 'An account with this email already exists.'; err.style.display='block'; return; }
+
+  const user = { first, last, email, pass, school: '', industry: '', resume: '', aiRuns: 0, createdAt: Date.now() };
+  await storeSet(`user:${email}`, user);
+  await storeSet(`session`, email);
+
+  err.style.display = 'none';
+  currentUser = user;
+  enterApp();
+}
+
+async function handleLogin() {
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const pass  = document.getElementById('login-password').value;
+  const err   = document.getElementById('login-error');
+
+  const user = await storeGet(`user:${email}`);
+  if (!user || user.pass !== pass) { err.style.display='block'; return; }
+
+  err.style.display = 'none';
+  await storeSet('session', email);
+  currentUser = user;
+  enterApp();
+}
+
+async function handleSignout() {
+  await storeSet('session', null);
+  currentUser = null;
+  document.getElementById('screen-app').classList.remove('active');
+  document.getElementById('screen-auth').classList.add('active');
+}
+
+async function tryAutoLogin() {
+  const email = await storeGet('session');
+  if (!email) return;
+  const user = await storeGet(`user:${email}`);
+  if (user) { currentUser = user; enterApp(); }
+}
+
+// ══════════════════════════════════════════════
+//  APP ENTRY
+// ══════════════════════════════════════════════
+function enterApp() {
+  document.getElementById('screen-auth').classList.remove('active');
+  document.getElementById('screen-app').classList.add('active');
+  updateSidebar();
+  updateDashboard();
+  loadProfile();
+  navTo('dashboard');
+}
+
+function updateSidebar() {
+  if (!currentUser) return;
+  document.getElementById('sidebar-avatar').textContent = currentUser.first[0].toUpperCase();
+  document.getElementById('sidebar-name').textContent = currentUser.first + ' ' + currentUser.last;
+}
+
+async function updateDashboard() {
+  if (!currentUser) return;
+  const greeting = getGreeting();
+  document.getElementById('dashboard-greeting').textContent = `${greeting}, ${currentUser.first}`;
+
+  const jobs = await getUserJobs();
+  document.getElementById('stat-jobs').textContent = jobs.length;
+  document.getElementById('stat-runs').textContent = currentUser.aiRuns || 0;
+  document.getElementById('stat-resume').textContent = currentUser.resume ? 'Ready ✓' : 'Missing';
+
+  const banner = document.getElementById('no-resume-banner');
+  banner.style.display = currentUser.resume ? 'none' : 'flex';
+}
+
+function getGreeting() {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
+// ══════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════
+function navTo(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`page-${pageId}`).classList.add('active');
+  document.querySelector(`[data-page="${pageId}"]`)?.classList.add('active');
+
+  if (pageId === 'jobs') renderJobsList();
+  if (pageId === 'tools') closeTool();
+  if (pageId === 'dashboard') updateDashboard();
+}
+
+// ══════════════════════════════════════════════
+//  PROFILE
+// ══════════════════════════════════════════════
+function loadProfile() {
+  if (!currentUser) return;
+  document.getElementById('profile-first').value    = currentUser.first    || '';
+  document.getElementById('profile-last').value     = currentUser.last     || '';
+  document.getElementById('profile-school').value   = currentUser.school   || '';
+  document.getElementById('profile-industry').value = currentUser.industry || '';
+  document.getElementById('profile-resume').value   = currentUser.resume   || '';
+}
+
+async function saveProfile() {
+  currentUser.first    = document.getElementById('profile-first').value.trim();
+  currentUser.last     = document.getElementById('profile-last').value.trim();
+  currentUser.school   = document.getElementById('profile-school').value.trim();
+  currentUser.industry = document.getElementById('profile-industry').value.trim();
+  currentUser.resume   = document.getElementById('profile-resume').value.trim();
+  await storeSet(`user:${currentUser.email}`, currentUser);
+  updateSidebar();
+  updateDashboard();
+  const msg = document.getElementById('profile-save-msg');
+  msg.style.display = 'inline';
+  setTimeout(() => msg.style.display = 'none', 2500);
+}
+
+// ══════════════════════════════════════════════
+//  JOBS
+// ══════════════════════════════════════════════
+async function getUserJobs() {
+  const data = await storeGet(`jobs:${currentUser.email}`);
+  return data || [];
+}
+
+async function saveUserJobs(jobs) {
+  await storeSet(`jobs:${currentUser.email}`, jobs);
+}
+
+function openAddJobModal() {
+  document.getElementById('new-job-title').value = '';
+  document.getElementById('new-job-company').value = '';
+  document.getElementById('new-job-desc').value = '';
+  document.getElementById('add-job-error').style.display = 'none';
+  openModal('modal-add-job');
+}
+
+async function saveJob() {
+  const title   = document.getElementById('new-job-title').value.trim();
+  const company = document.getElementById('new-job-company').value.trim();
+  const desc    = document.getElementById('new-job-desc').value.trim();
+  const err     = document.getElementById('add-job-error');
+
+  if (!title || !company || !desc) { err.style.display='block'; return; }
+  err.style.display = 'none';
+
+  const jobs = await getUserJobs();
+  jobs.push({ id: Date.now().toString(), title, company, desc, createdAt: Date.now() });
+  await saveUserJobs(jobs);
+
+  closeModal('modal-add-job');
+  renderJobsList();
+  updateDashboard();
+}
+
+async function deleteJob(jobId) {
+  if (!confirm('Remove this job target?')) return;
+  const jobs = await getUserJobs();
+  await saveUserJobs(jobs.filter(j => j.id !== jobId));
+  renderJobsList();
+  updateDashboard();
+}
+
+async function renderJobsList() {
+  const jobs = await getUserJobs();
+  const container = document.getElementById('jobs-list');
+
+  if (!jobs.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">💼</div><p>No jobs added yet.<br>Click <strong>Add Job</strong> to save your first target role.</p></div>`;
+    return;
+  }
+
+  container.innerHTML = jobs.map(j => `
+    <div class="job-card">
+      <div class="job-card-icon">💼</div>
+      <div class="job-card-info">
+        <div class="job-card-title">${esc(j.title)}</div>
+        <div class="job-card-company">${esc(j.company)}</div>
+      </div>
+      <span class="job-card-date">${timeAgo(j.createdAt)}</span>
+      <button class="btn btn-ghost" style="font-size:12px;padding:6px 12px" onclick="openToolFromJob('${j.id}')">Run Tools →</button>
+      <button class="btn btn-danger" style="font-size:12px;padding:6px 12px;margin-left:4px" onclick="deleteJob('${j.id}')">✕</button>
+    </div>
+  `).join('');
+}
+
+function openToolFromJob(jobId) {
+  navTo('tools');
+  setTimeout(() => {
+    openTool('ats');
+    setTimeout(() => {
+      const sel = document.getElementById('tool-job-select');
+      if (sel) { sel.value = jobId; }
+    }, 100);
+  }, 50);
+}
+
+// ══════════════════════════════════════════════
+//  TOOLS
+// ══════════════════════════════════════════════
+const TOOLS = {
+  ats: {
+    title: 'ATS Optimizer',
+    desc: 'Rewrites your resume to be fully optimized for Applicant Tracking Systems using industry-specific keywords for the target role — naturally integrated, not keyword-stuffed.',
+    extraFields: '',
+    buildPrompt: (resume, job, extras) => `You are a professional resume writer and ATS optimization expert.
+
+TARGET ROLE: ${job.title} at ${job.company}
+JOB DESCRIPTION:
+${job.desc}
+
+CURRENT RESUME:
+${resume}
+
+TASK: Rewrite this resume to be fully optimized for Applicant Tracking Systems (ATS) for the role of ${job.title}. 
+- Extract the top 10-15 keywords from the job description and integrate them naturally into the resume
+- Ensure section headers use standard ATS-friendly names (Experience, Education, Skills, etc.)
+- Maintain the candidate's authentic voice and real experience
+- Flag the 5 most critical keywords to add with a note explaining why each matters for this role
+- Provide the fully rewritten resume text
+
+Format your response clearly with sections: KEY KEYWORDS IDENTIFIED, REWRITTEN RESUME, and ATS SCORE NOTES.`
+  },
+
+  bullets: {
+    title: 'Achievement Rewriter',
+    desc: 'Transforms vague, duty-based resume bullets into powerful, results-driven achievement statements with quantified impact — the way recruiters actually want to read them.',
+    extraFields: '',
+    buildPrompt: (resume, job, extras) => `You are a professional resume coach specializing in achievement-oriented writing.
+
+TARGET ROLE: ${job.title} at ${job.company}
+JOB DESCRIPTION:
+${job.desc}
+
+CURRENT RESUME:
+${resume}
+
+TASK: Rewrite every experience bullet point to be results-driven, quantifiable, and compelling for the role of ${job.title}.
+- Transform duties into achievements: "Managed social media" → "Grew Instagram engagement by 43% in 3 months by implementing a content calendar strategy"
+- Use strong action verbs: Led, Drove, Generated, Reduced, Built, Launched, Optimized
+- Add metrics wherever possible (even estimates like "~30%" or "serving 200+ customers")
+- Tie outcomes to business impact: revenue, cost, time, scale, quality
+- Flag which bullets most directly match the ${job.title} role requirements
+
+Format: Original bullet → Rewritten bullet → Why it's stronger. Then provide all rewritten bullets together at the bottom as a clean block.`
+  },
+
+  summary: {
+    title: 'Professional Summary Generator',
+    desc: 'Generates a powerful 3-line professional summary that hooks a recruiter in under 10 seconds — focused on impact, clarity, and the unique value you bring to this specific role.',
+    extraFields: '',
+    buildPrompt: (resume, job, extras) => `You are a professional resume writer and personal branding expert.
+
+TARGET ROLE: ${job.title} at ${job.company}
+JOB DESCRIPTION:
+${job.desc}
+
+CURRENT RESUME:
+${resume}
+
+TASK: Write 3 distinct versions of a professional summary for this candidate targeting the ${job.title} role.
+
+Each summary must:
+- Be exactly 3 sentences (3 lines)
+- Hook the recruiter in the first 5 words
+- Highlight the candidate's strongest relevant qualifications
+- Communicate clear value to the employer
+- Sound human and authentic, not AI-generated or generic
+- Avoid phrases like "results-driven professional" or "passionate about"
+
+For each version, briefly note the angle it takes (e.g., "Version 1 leads with technical strength", "Version 2 leads with leadership experience").`
+  },
+
+  format: {
+    title: 'Format Advisor',
+    desc: 'Analyzes your resume structure and provides specific formatting recommendations for maximum readability by both humans and ATS systems — no graphics, no columns, just structured and effective.',
+    extraFields: '',
+    buildPrompt: (resume, job, extras) => `You are an expert resume format consultant and ATS systems specialist.
+
+TARGET ROLE: ${job.title} at ${job.company}
+CANDIDATE BACKGROUND (from resume): ${resume.substring(0, 800)}...
+
+TASK: Analyze this resume and provide a detailed format improvement plan for targeting ${job.title} roles.
+
+Cover:
+1. SECTION ORDER: Ideal sequence of sections for this role/experience level
+2. HEADER FORMATTING: Name, contact info, LinkedIn — what to include/exclude
+3. LENGTH: Exact recommendation (1 page vs 2 page) and why
+4. FONTS & SPACING: Specific font recommendations, point sizes, margin sizes
+5. WHAT TO REMOVE: Elements that hurt ATS parsing (tables, columns, graphics, headers/footers, text boxes)
+6. SKILLS SECTION: How to structure it for this specific role
+7. BIGGEST RED FLAGS: The 3 most urgent formatting issues to fix right now
+
+Be specific and actionable. No vague advice.`
+  },
+
+  linkedin: {
+    title: 'LinkedIn Optimizer',
+    desc: 'Rewrites your LinkedIn headline and About section to attract recruiters for your target role.',
+    extraFields: `<div class="form-group">
+      <label>Current LinkedIn Headline (optional)</label>
+      <input type="text" id="extra-linkedin-headline" placeholder="e.g. Business Administration Student at University of Arkansas">
+    </div>`,
+    buildPrompt: (resume, job, extras) => `You are a LinkedIn personal branding expert and recruiter.
+
+TARGET ROLE: ${job.title} at ${job.company}
+JOB DESCRIPTION: ${job.desc.substring(0, 600)}
+CURRENT HEADLINE: ${extras.headline || 'Not provided'}
+RESUME SUMMARY:
+${resume.substring(0, 1000)}
+
+TASK: Rewrite this candidate's LinkedIn profile to attract recruiters hiring for ${job.title} roles.
+
+Provide:
+1. HEADLINE (under 220 characters): 3 versions, each with a different angle. Make them searchable and specific.
+2. ABOUT SECTION (1,500 chars max): A compelling narrative that tells their story, highlights relevant skills, and ends with a clear call to action. Write in first person, conversational but professional.
+3. FEATURED SKILLS: Top 10 skills to add/prioritize for this role
+4. QUICK WINS: 3 specific profile changes they can make in 5 minutes to increase recruiter visibility`
+  },
+
+  network: {
+    title: 'Networking Message',
+    desc: 'Writes a concise, personalized cold outreach message to a contact at your target company.',
+    extraFields: `<div class="form-group">
+      <label>Contact's Name & Role (optional)</label>
+      <input type="text" id="extra-contact" placeholder="e.g. Sarah Chen, Talent Acquisition at Walmart">
+    </div>
+    <div class="form-group">
+      <label>Connection Context (how did you find them?)</label>
+      <input type="text" id="extra-context" placeholder="e.g. LinkedIn search, career fair, alumni network">
+    </div>`,
+    buildPrompt: (resume, job, extras) => `You are a career coach specializing in professional networking and cold outreach.
+
+TARGET COMPANY: ${job.company}
+TARGET ROLE: ${job.title}
+CONTACT: ${extras.contact || 'A recruiter or employee at ' + job.company}
+CONNECTION CONTEXT: ${extras.context || 'Found on LinkedIn'}
+CANDIDATE BACKGROUND:
+${resume.substring(0, 600)}
+
+TASK: Write 3 versions of a LinkedIn connection request / cold outreach message.
+
+Rules:
+- LinkedIn message: under 300 characters (connection request limit)
+- Email version: under 150 words
+- No generic openers like "I hope this message finds you well"
+- Be specific about why THIS company and THIS role
+- Show you've done research
+- End with a low-friction ask (not "Can I pick your brain for 30 minutes?")
+- Sound like a real college student, not a robot
+
+Provide all 3 versions with a note on when to use each.`
+  },
+
+  interview: {
+    title: 'Interview Story Builder',
+    desc: 'Builds STAR-format interview stories from your experience, matched to the most likely behavioral questions for this role.',
+    extraFields: '',
+    buildPrompt: (resume, job, extras) => `You are an interview coaching expert and former Fortune 500 recruiter.
+
+TARGET ROLE: ${job.title} at ${job.company}
+JOB DESCRIPTION:
+${job.desc}
+
+CANDIDATE EXPERIENCE:
+${resume}
+
+TASK: Build 5 STAR-format interview stories for this candidate, specifically tailored to the ${job.title} role.
+
+For each story:
+1. LIKELY QUESTION: The exact behavioral question this story answers (e.g., "Tell me about a time you had to manage competing priorities")
+2. SITUATION: 1-2 sentences of context
+3. TASK: What was the candidate's responsibility
+4. ACTION: 3-4 specific actions taken (this is where most candidates are too vague — be specific)
+5. RESULT: Quantified outcome + what was learned
+6. VERSATILITY: 2 other questions this same story could answer
+
+Make these authentic to the candidate's actual experience. Don't fabricate metrics — flag where they should add their own numbers.`
+  },
+
+  strategy: {
+    title: 'Job Search Strategy',
+    desc: 'Creates a personalized 30-day action plan to maximize your chances of landing this specific role.',
+    extraFields: `<div class="form-group">
+      <label>Current Job Search Status</label>
+      <select id="extra-status">
+        <option value="just starting">Just starting out</option>
+        <option value="actively applying">Actively applying, few callbacks</option>
+        <option value="getting interviews">Getting interviews, no offers</option>
+        <option value="targeting this company">Specifically targeting this company</option>
+      </select>
+    </div>`,
+    buildPrompt: (resume, job, extras) => `You are a career strategist with deep expertise in campus recruiting and early-career job search.
+
+TARGET ROLE: ${job.title} at ${job.company}
+JOB DESCRIPTION: ${job.desc.substring(0, 500)}
+CURRENT STATUS: ${extras.status || 'Actively searching'}
+CANDIDATE BACKGROUND:
+${resume.substring(0, 800)}
+
+TASK: Create a personalized 30-day job search action plan to maximize the candidate's chances of landing the ${job.title} role at ${job.company}.
+
+Structure the plan as:
+
+WEEK 1 — FOUNDATION (Days 1–7): Resume, LinkedIn, and application setup
+WEEK 2 — NETWORK (Days 8–14): Targeted outreach and relationship building  
+WEEK 3 — APPLY & PREP (Days 15–21): Application strategy and interview preparation
+WEEK 4 — FOLLOW-UP & EXPAND (Days 22–30): Follow-up cadence and parallel targets
+
+For each week, provide:
+- 3-5 specific daily/weekly actions
+- Measurable goals (e.g., "send 5 LinkedIn messages to ${job.company} employees")
+- Red flags to avoid
+- Resources or tools to use
+
+End with: TOP 3 DIFFERENTIATORS — the 3 things this specific candidate can do to stand out from other applicants for this exact role.`
+  }
+};
+
+async function openTool(toolId) {
+  navTo('tools');
+  currentTool = toolId;
+  const tool = TOOLS[toolId];
+
+  document.getElementById('tools-home').style.display = 'none';
+  document.getElementById('tool-runner').classList.add('active');
+  document.getElementById('tool-runner-title').textContent = tool.title;
+  document.getElementById('tool-runner-desc').textContent = tool.desc;
+  document.getElementById('tool-result').classList.remove('visible');
+  document.getElementById('tool-result-content').textContent = '';
+  document.getElementById('tool-extra-fields').innerHTML = tool.extraFields || '';
+
+  // Populate job selector
+  const jobs = await getUserJobs();
+  const sel = document.getElementById('tool-job-select');
+  sel.innerHTML = '<option value="">— Choose a saved job —</option>';
+  jobs.forEach(j => {
+    const opt = document.createElement('option');
+    opt.value = j.id;
+    opt.textContent = `${j.title} @ ${j.company}`;
+    sel.appendChild(opt);
+  });
+
+  if (!jobs.length) {
+    sel.innerHTML = '<option value="">No jobs saved — add one in Job Targets</option>';
+  }
+}
+
+function closeTool() {
+  currentTool = null;
+  document.getElementById('tools-home').style.display = 'block';
+  document.getElementById('tool-runner').classList.remove('active');
+}
+
+async function runTool() {
+  const jobId = document.getElementById('tool-job-select').value;
+  if (!jobId) { alert('Please select a job target.'); return; }
+  if (!currentUser.resume) {
+    if (confirm('You haven\'t added a resume yet. Go to My Profile to paste your resume?')) navTo('profile');
+    return;
+  }
+
+  const jobs = await getUserJobs();
+  const job = jobs.find(j => j.id === jobId);
+  if (!job) return;
+
+  // gather extra fields
+  const extras = {
+    headline: document.getElementById('extra-linkedin-headline')?.value || '',
+    contact:  document.getElementById('extra-contact')?.value || '',
+    context:  document.getElementById('extra-context')?.value || '',
+    status:   document.getElementById('extra-status')?.value || ''
+  };
+
+  const tool = TOOLS[currentTool];
+  const prompt = tool.buildPrompt(currentUser.resume, job, extras);
+
+  // Show loading
+  document.getElementById('tool-run-btn').disabled = true;
+  document.getElementById('tool-loading').classList.add('active');
+  document.getElementById('tool-result').classList.remove('visible');
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content?.map(b => b.text || '').join('') || 'No response received.';
+
+    document.getElementById('tool-result-content').textContent = text;
+    document.getElementById('tool-result').classList.add('visible');
+
+    // Track run count
+    currentUser.aiRuns = (currentUser.aiRuns || 0) + 1;
+    await storeSet(`user:${currentUser.email}`, currentUser);
+    updateDashboard();
+
+  } catch(e) {
+    document.getElementById('tool-result-content').textContent = 'Error connecting to AI. Please try again.';
+    document.getElementById('tool-result').classList.add('visible');
+  } finally {
+    document.getElementById('tool-run-btn').disabled = false;
+    document.getElementById('tool-loading').classList.remove('active');
+  }
+}
+
+function copyResult() {
+  const text = document.getElementById('tool-result-content').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target;
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => btn.textContent = '📋 Copy Output', 2000);
+  });
+}
+
+// ══════════════════════════════════════════════
+//  MODALS
+// ══════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+document.querySelectorAll('.modal-backdrop').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); });
+});
+
+// ══════════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════════
+function esc(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function timeAgo(ts) {
+  const secs = Math.floor((Date.now() - ts) / 1000);
+  if (secs < 60) return 'just now';
+  if (secs < 3600) return Math.floor(secs/60) + 'm ago';
+  if (secs < 86400) return Math.floor(secs/3600) + 'h ago';
+  return Math.floor(secs/86400) + 'd ago';
+}
+
+// ══════════════════════════════════════════════
+//  BOOT
+// ══════════════════════════════════════════════
+tryAutoLogin();
+</script>
+</body>
+</html>
